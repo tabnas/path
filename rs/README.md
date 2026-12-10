@@ -122,12 +122,10 @@ prelude, and the examples above that name `tabnas::Tabnas` would not
 resolve. Only `PathError` (the engine's `TabnasError`) is re-exported.
 
 The engine is the crate's only dependency. In this repository,
-`Cargo.toml` takes it by path from a sibling checkout instead, and the
-test suite also uses two sibling checkouts, `https://github.com/tabnas/support`
-(the shared fixture runner) and `https://github.com/tabnas/json` (the
-grammar the example above runs on), as dev-dependencies. The release
-workflow swaps the engine's path for a crates.io version, and drops those
-two, when it publishes this crate.
+`Cargo.toml` takes it from crates.io in the same way, and the test suite
+also takes two crates from crates.io as dev-dependencies,
+`tabnas-support` (the shared fixture runner) and `tabnas-json` (the
+grammar the example above runs on).
 
 ## Differences from the canonical TypeScript
 
@@ -166,17 +164,17 @@ conventional rule set:
 
 ## Build and test
 
-The engine and the two test-only crates are path dependencies here, so
-clone `parser`, `support` and `json` from `https://github.com/tabnas/`
-beside this repository first:
+The engine and the two test-only crates come from crates.io, at the
+versions `Cargo.lock` records, so the suite runs with nothing checked out
+beside this repository:
 
 ```bash
 cargo test --all-targets
 ```
 
 Or, from the repository root, `make test-rs`. For what CI would say,
-including formatting, doctests and the lockfile check, run
-`ci/rust/run.sh`.
+including formatting, doctests and `--locked` on every cargo command,
+run `ci/rust/run.sh`.
 
 The suite runs the shared `../test/spec/*.tsv` conformance fixtures, the
 same files the TypeScript and Go suites run, through the `tabnas-support`

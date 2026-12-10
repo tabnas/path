@@ -12,23 +12,20 @@ name = "tabnas_path"
 path = "src/lib.rs"
 
 [dependencies]
-# The engine is consumed as a SIBLING CHECKOUT, the standard tabnas
-# development model: clone https://github.com/tabnas/parser next to this
-# repo. The engine is on crates.io as tabnas-parser, but this committed
-# manifest stays path-only (crates-release.yml rewrites the path into a
-# crates.io requirement when it publishes), so there is no registry
-# version to fall back on. It is this crate's only dependency, as
-# `@tabnas/parser` is the TypeScript package's and
-# `github.com/tabnas/parser/go` is the Go module's.
-tabnas = { package = "tabnas-parser", path = "../../parser/rs" }
+# The engine, as published on crates.io as tabnas-parser. Every dependency
+# names a published version, never a path to a checkout beside this one:
+# the crate is built and tested against what a consumer gets. It is this
+# crate's only dependency, as `@tabnas/parser` is the TypeScript
+# package's and `github.com/tabnas/parser/go` is the Go module's.
+tabnas = { package = "tabnas-parser", version = "0.12.22" }
 
 [dev-dependencies]
 # The shared fixture runner (`../test/spec/*.tsv`), the Rust half of
 # `@tabnas/support`, which the TypeScript and Go suites run the same
 # rows through.
-tabnas-support = { path = "../../support/rs", features = ["serde_json"] }
+tabnas-support = { version = "0.3.9", features = ["serde_json"] }
 # The README's tiny example installs Path on the standard JSON grammar,
 # as the TypeScript README does with `@tabnas/json`; the suite runs that
 # example. The plugin itself ships no grammar and needs none.
-tabnas-json = { path = "../../json/rs" }
+tabnas-json = "0.5.21"
 serde_json = { version = "1.0", features = ["preserve_order"] }
