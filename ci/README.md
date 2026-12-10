@@ -37,15 +37,16 @@ themselves rather than a description of them here.
 
 - **`rust/run.sh`** is the Rust gate itself: `rs/` built, tested
   (fixtures, in-language cases and doctests), `rustfmt`-checked, and
-  clippy-clean at `-D warnings`, with a lockfile check.
+  clippy-clean at `-D warnings`, with every cargo command `--locked`.
   `.github/workflows/rust.yml` calls it and you can run it too;
   `make test-rs` stays the fast inner loop.
 
-  The workflow clones three siblings itself: `tabnas/parser` (the
-  engine, the crate's only dependency), `tabnas/support` (the shared
-  fixture runner), and `tabnas/json` (the grammar the README example is
-  tested on), because `rs/Cargo.toml` takes each as a path dependency.
-  That is also why the gate does **not** pass `--locked`: the lock
-  records each sibling by version, so once one of them bumps, `--locked`
-  would fail every pull request here, including ones touching no Rust.
-  See the comment in `ci/rust/run.sh`.
+  The workflow clones no other repository: `tabnas-parser` (the engine,
+  the crate's only dependency), `tabnas-support` (the shared fixture
+  runner) and `tabnas-json` (the grammar the README example is tested
+  on) come from crates.io, at the versions `rs/Cargo.lock` records.
+  `--locked` makes the committed lock the resolution the gate tests: a
+  dependency moved without its lock fails rather than being rewritten.
+  Until 10 December 2026 the workflow cloned `tabnas/parser`,
+  `tabnas/support` and `tabnas/json` beside the checkout, for a manifest
+  that took them by path.

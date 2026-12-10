@@ -15,17 +15,14 @@ and this file only covers what is specific to this crate.
 | `tests/version_test.rs` | the version sites must agree |
 | `README.md` | the crate front page; its `rust` fences are doctests of the crate |
 
-Crate `tabnas-path`, library `tabnas_path`. The engine crate `tabnas` is a
-**path dependency on the sibling checkout** (`../../parser/rs`) and is the
-only runtime dependency, as `@tabnas/parser` is for TS and
-`github.com/tabnas/parser/go` is for Go. `tabnas-support` (the fixture
-runner) and `tabnas-json` (the grammar the README example is tested on)
-are dev-dependencies, also by sibling path. All three are on crates.io,
-and so is this crate, but the committed manifest stays path-only, so
-`ci/rust/run.sh` expects all three beside the checkout and
-`.github/workflows/rust.yml` clones them. When `crates-release.yml`
-publishes the crate, it rewrites the engine's path into a crates.io
-requirement and drops the two path-only dev-dependencies.
+Crate `tabnas-path`, library `tabnas_path`. The engine crate `tabnas`
+(`tabnas-parser` on crates.io) is the only runtime dependency, as
+`@tabnas/parser` is for TS and `github.com/tabnas/parser/go` is for Go.
+`tabnas-support` (the fixture runner) and `tabnas-json` (the grammar the
+README example is tested on) are dev-dependencies. All three come from
+**crates.io**, at the versions `Cargo.toml` names and `Cargo.lock`
+records, so no checkout beside this repository is read, and
+`crates-release.yml` publishes the manifest as committed.
 
 ```bash
 cargo build --all-targets
@@ -212,7 +209,7 @@ run that ran nothing cannot happen here either.
 `ts/package.json` "version"; `tests/version_test.rs` reads all three and
 never skips. `make version-rs V=x.y.z` at the repo root rewrites both and
 refreshes the crate's own `Cargo.lock` entry, which `ci/rust/run.sh`
-checks before running cargo.
+holds to the manifest by running every cargo command `--locked`.
 
 ## Prose
 
@@ -229,14 +226,13 @@ prose gate run on it, and a Rust term Vale's dictionary lacks goes in
 `make test-rs` is the fast loop (`cargo test --all-targets`, then
 `cargo test --doc`, then clippy). `ci/rust/run.sh` is the full gate and is
 what CI runs, from `.github/workflows/rust.yml`: it adds
-`cargo fmt --check`, a build, the lockfile check (exempting the three
-sibling crates' recorded versions, and restoring the committed lock after
-a green run as well as a red one) and the MSRV pin.
+`cargo fmt --check`, a build, `--locked` on every cargo command (so a
+stale `Cargo.lock` fails rather than being rewritten) and the MSRV pin.
 
 The doctests include `README.md` through a `#[cfg(doctest)]` include in
 `src/lib.rs`, so every `rust` fence in the README is compiled and run as
 written: keep each one a complete `fn main() -> Result<(), Box<dyn
 std::error::Error>>` example with no hidden `# ` lines (they render as
 garbage on GitHub). `cargo test --doc` lists one `readme_examples (line
-N)` entry per fence; `--all-targets` skips them all. The siblings
-must be checked out at `../../parser`, `../../support` and `../../json`.
+N)` entry per fence; `--all-targets` skips them all. Every crate comes
+from crates.io, so nothing beside this repository needs checking out.
