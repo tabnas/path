@@ -17,13 +17,15 @@ building first only builds twice. Run `npm run build` alone to compile
 without testing.
 
 `npm install` resolves everything from the npm registry. It installs the
-`"*"` devDependencies `@tabnas/debug`, `@tabnas/parser`,
+`"*"` devDependencies `@tabnas/debug`, `@tabnas/json`, `@tabnas/parser`,
 `@tabnas/railroad` and `@tabnas/support`, plus the pinned `typescript`
-and `@types/node`. `package-lock.json` is gitignored, so a fresh install
-takes the latest published `@tabnas/*` versions, and a local lockfile
-keeps whatever it first resolved. `@tabnas/parser` is also the **peer**
-dependency (`">=0"`), and npm 7 and later install peers too, so the
-engine is installed either way.
+and `@types/node`. `@tabnas/json` is the grammar the docs' examples
+install `Path` on, which `test/doc-examples.test.ts` runs.
+`package-lock.json` is gitignored, so a fresh install takes the latest
+published `@tabnas/*` versions, and a local lockfile keeps whatever it
+first resolved. `@tabnas/parser` is also the **peer** dependency
+(`">=0"`), and npm 7 and later install peers too, so the engine is
+installed either way.
 
 To build and test against an unreleased engine, link a built checkout of
 it over `node_modules/@tabnas/parser` once the install has finished. In
@@ -32,10 +34,10 @@ the fleet layout, build the sibling (`npm install && npm run build` in
 the admin repo). For every repo in the tabnas folder, it replaces each
 `@tabnas/*` package in `node_modules` with a symlink to the matching
 sibling's `ts/`, without editing a tracked file. The tests also load
-`@tabnas/support`, so build that sibling too. A later `npm install` puts
-the registry copies back; re-run `link.sh` after one. The
-[root AGENTS.md](../AGENTS.md) covers this wiring under "The tabnas
-engine dependency".
+`@tabnas/support` and `@tabnas/json`, so build those siblings too. A
+later `npm install` puts the registry copies back; re-run `link.sh`
+after one. The [root AGENTS.md](../AGENTS.md) covers this wiring under
+"The tabnas engine dependency".
 
 ## Source notes
 

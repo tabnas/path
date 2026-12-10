@@ -155,6 +155,10 @@ name, so no side needs a sibling checkout:
   committed. `@tabnas/parser` is the plugin's
   **only production dependency**. `@tabnas/support` is a dev-only `"*"`
   devDependency, the shared fixture runner `parity.test.ts` uses.
+  `@tabnas/json` is a dev-only `"*"` devDependency too: the grammar the
+  README's and the guides' examples install Path on, which
+  `doc-examples.test.ts` runs, as `tabnas-json` is the Rust crate's
+  dev-dependency for its README's example.
   `@tabnas/debug` and `@tabnas/railroad` are **dev-only** too — but note
   this repo has no grammar diagram, so railroad is effectively unused here
   and debug is only for ad-hoc manual debugging (see below); neither is
@@ -444,18 +448,17 @@ The steps, in order:
    suite then passes against unreleased code while appearing to verify the
    published one. Reinstalling is the part that matters.
 
-   One thing a clean install does **not** isolate:
-   `ts/test/doc-examples.test.*` resolves a doc example's `require`
-   through `node_modules` first, but a `@tabnas/*` package that is not
-   installed falls back to the sibling checkout `../<x>/ts`
-   (`const TABNAS = path.join(REPO, '..')`), and `@tabnas/path` itself to
-   this repository's `ts/`. The README's example requires `@tabnas/json`,
-   which `ts/package.json` does not declare, so it runs against a sibling
-   `json` checkout, not a published release, and fails with
-   `MODULE_NOT_FOUND` if that checkout is absent or unbuilt. CI clones no
-   sibling, so there it fails until `ts/package.json` declares
-   `@tabnas/json`, which is a dependency change and waits on the
-   maintainer's instruction.
+   One thing to know about `ts/test/doc-examples.test.*`: it resolves a
+   doc example's `require` through `node_modules` first, and only a
+   `@tabnas/*` package that is not installed falls back to the sibling
+   checkout `../<x>/ts` (`const TABNAS = path.join(REPO, '..')`), with
+   `@tabnas/path` itself falling back to this repository's `ts/`. The
+   examples require `@tabnas/json`, which `ts/package.json` declares as a
+   `"*"` devDependency, so a clean install runs them against the published
+   release. An example that requires a `@tabnas/*` package the manifest
+   does not declare runs against a sibling checkout instead, and fails
+   with `MODULE_NOT_FOUND` where there is none, as in CI, which clones no
+   sibling.
 
    `npm test` already compiles here: `ts/package.json` sets `pretest` to
    `npm run build`, which npm runs automatically. No separate build step is
